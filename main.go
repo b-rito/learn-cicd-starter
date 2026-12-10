@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"embed"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -33,14 +32,9 @@ func main() {
 		log.Printf("warning: assuming default configuration. .env unreadable: %v", err)
 	}
 
-	portValue := os.Getenv("PORT")
-	if portValue == "" {
+	port := os.Getenv("PORT")
+	if port == "" {
 		log.Fatal("PORT environment variable is not set")
-	}
-
-	port, err := strconv.ParseUint(portValue, 10, 16)
-	if err != nil || port == 0 {
-		log.Fatal("PORT must be an integer between 1 and 65535")
 	}
 
 	apiCfg := apiConfig{}
@@ -97,11 +91,11 @@ func main() {
 
 	router.Mount("/v1", v1Router)
 	srv := &http.Server{
-		Addr:              fmt.Sprintf(":%d", port),
+		Addr:              ":" + port,
 		Handler:           router,
-		ReadHeaderTimeout: time.Second * 60,
+		ReadHeaderTimeout: time.Second * 5,
 	}
 
-	log.Printf("Serving on port: %s\n", port)
+	log.Printf("Serving on port: %s", strconv.Quote(port))
 	log.Fatal(srv.ListenAndServe())
 }
