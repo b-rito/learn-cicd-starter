@@ -43,7 +43,6 @@ func main() {
 		log.Fatal("PORT must be an integer between 1 and 65535")
 	}
 
-
 	apiCfg := apiConfig{}
 
 	// https://github.com/libsql/libsql-client-go/#open-a-connection-to-sqld
@@ -98,8 +97,8 @@ func main() {
 
 	router.Mount("/v1", v1Router)
 	srv := &http.Server{
-		Addr:    fmt.Sprintf(":%d", port),
-		Handler: router,
+		Addr:              fmt.Sprintf(":%d", port),
+		Handler:           router,
 		ReadHeaderTimeout: time.Second * 60,
 	}
 
