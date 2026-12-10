@@ -3,10 +3,13 @@ package main
 import (
 	"database/sql"
 	"embed"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"time"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
@@ -30,10 +33,16 @@ func main() {
 		log.Printf("warning: assuming default configuration. .env unreadable: %v", err)
 	}
 
-	port := os.Getenv("PORT")
-	if port == "" {
+	portValue := os.Getenv("PORT")
+	if portValue == "" {
 		log.Fatal("PORT environment variable is not set")
 	}
+
+	port, err := strconv.ParseUint(portValue, 10, 16)
+	if err != nil || port == 0 {
+		log.Fatal("PORT must be an integer between 1 and 65535")
+	}
+
 
 	apiCfg := apiConfig{}
 
@@ -89,8 +98,9 @@ func main() {
 
 	router.Mount("/v1", v1Router)
 	srv := &http.Server{
-		Addr:    ":" + port,
+		Addr:    fmt.Sprintf(":%d", port),
 		Handler: router,
+		ReadHeaderTimeout: time.Second * 60,
 	}
 
 	log.Printf("Serving on port: %s\n", port)
