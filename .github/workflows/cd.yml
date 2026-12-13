@@ -9,6 +9,10 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - name: Check out code
         uses: actions/checkout@v6
@@ -20,3 +24,15 @@ jobs:
 
       - name: Build app
         run: ./scripts/buildprod.sh
+
+      - id: 'auth'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: projects/75235423146/locations/global/workloadIdentityPools/github/providers/my-repo
+          service_account: cloud-run-deployer@fresh-bloom-517417-m1.iam.gserviceaccount.com
+
+      - name: 'Set up Cloud SDK'
+        uses: 'google-github-actions/setup-gcloud@v3'
+
+      - name: 'Submit to cloud'
+        run: 'gcloud builds submit --tag us-central1-docker.pkg.dev/fresh-bloom-517417-m1/notely-ar-repo/notely:latest .'
